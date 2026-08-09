@@ -30,10 +30,10 @@ AIチャットWebアプリケーションの構築手順です。
 
 ## Phase 3: Mastraエージェントセットアップ
 
-- [ ] `src/mastra/index.ts` にMastraインスタンスを作成する
-- [ ] `src/mastra/agents/chat.ts` にチャットエージェントを定義する
-  - [ ] モデルに `claude-sonnet-4-6` を指定する
-  - [ ] 日本語で応答するシステムプロンプトを設定する
+- [x] `src/mastra/index.ts` にMastraインスタンスを作成する
+- [x] `src/mastra/agents/chat.ts` にチャットエージェントを定義する
+  - [x] モデルに `claude-sonnet-4-6` を指定する
+  - [x] 日本語で応答するシステムプロンプトを設定する
 
 ---
 
