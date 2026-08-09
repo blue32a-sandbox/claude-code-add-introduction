@@ -9,6 +9,7 @@ REGISTRY    := $(REGION)-docker.pkg.dev
 IMAGE       := $(REGISTRY)/$(PROJECT_ID)/$(SERVICE)/$(SERVICE):latest
 
 .PHONY: install setup dev build \
+        db-up db-down \
         docker-build docker-push deploy \
         help
 
@@ -19,6 +20,8 @@ help:
 	@echo "  make setup         install + Prismaクライアント生成"
 	@echo "  make dev           開発サーバーの起動"
 	@echo "  make build         プロダクションビルド"
+	@echo "  make db-up         MongoDBをバックグラウンドで起動"
+	@echo "  make db-down       MongoDBを停止・削除"
 	@echo "  make docker-build  Dockerイメージのビルド"
 	@echo "  make docker-push   Artifact Registryへのプッシュ"
 	@echo "  make deploy        Cloud Runへのデプロイ（docker-push含む）"
@@ -35,6 +38,12 @@ dev:
 
 build:
 	npm run build
+
+db-up:
+	docker compose up -d mongo
+
+db-down:
+	docker compose down
 
 # ---- デプロイ --------------------------------------------------
 docker-build:
