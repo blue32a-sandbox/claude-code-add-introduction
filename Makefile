@@ -40,7 +40,7 @@ build:
 	npm run build
 
 db-up:
-	docker compose up -d mongo
+	docker compose up -d
 
 db-down:
 	docker compose down

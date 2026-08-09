@@ -28,7 +28,7 @@ export default function MessageInput({ onSend, disabled }: Props) {
     <div className="shrink-0 border-t border-gray-200 bg-white px-4 py-3">
       <div className="flex items-end gap-2">
         <textarea
-          className="flex-1 resize-none rounded-xl border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:bg-gray-50 disabled:text-gray-400"
+          className="flex-1 resize-none rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:bg-gray-50 disabled:text-gray-400"
           rows={1}
           placeholder="メッセージを入力… (Shift+Enter で改行)"
           value={value}
