@@ -20,11 +20,11 @@ AIチャットWebアプリケーションの構築手順です。
 
 ## Phase 2: データベースセットアップ
 
-- [ ] `prisma/schema.prisma` を作成する（MongoDB provider）
-  - [ ] `Session` モデルを定義する
-  - [ ] `Message` モデルを定義する
-- [ ] Prismaクライアントを生成する（`npx prisma generate`）
-- [ ] `src/lib/prisma.ts` にPrismaクライアントシングルトンを実装する
+- [x] `prisma/schema.prisma` を作成する（MongoDB provider）
+  - [x] `Session` モデルを定義する
+  - [x] `Message` モデルを定義する
+- [x] Prismaクライアントを生成する（`npx prisma generate`）
+- [x] `src/lib/prisma.ts` にPrismaクライアントシングルトンを実装する
 
 ---
 
