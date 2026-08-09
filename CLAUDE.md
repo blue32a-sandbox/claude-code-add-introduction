@@ -110,20 +110,30 @@ MONGODB_URL=              # MongoDB接続文字列
 
 ## 開発コマンド
 
-> コマンドはプロジェクトの進行に合わせて追記していきます。
+コマンドは `Makefile` にまとめています。`make help` で一覧を確認できます。
 
 ```bash
-# 依存パッケージのインストール
-npm install
+make setup        # 依存パッケージのインストール + Prismaクライアント生成
+make dev          # 開発サーバーの起動
+make build        # プロダクションビルド
+make docker-build # Dockerイメージのビルド
+make docker-push  # Artifact Registryへのプッシュ
+make deploy       # Cloud Runへのデプロイ（docker-push含む）
+```
 
-# 開発サーバーの起動
-npm run dev
+デプロイ時にプロジェクトIDを指定する場合:
 
-# プロダクションビルド
-npm run build
+```bash
+make deploy PROJECT_ID=my-gcp-project
+```
 
-# プロダクションサーバーの起動
-npm start
+npm スクリプトを直接実行する場合:
+
+```bash
+npm install       # 依存パッケージのインストール
+npm run dev       # 開発サーバーの起動
+npm run build     # プロダクションビルド
+npm start         # プロダクションサーバーの起動
 ```
 
 ## デプロイ
