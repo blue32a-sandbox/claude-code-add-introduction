@@ -39,14 +39,14 @@ AIチャットWebアプリケーションの構築手順です。
 
 ## Phase 4: APIルート実装（Hono）
 
-- [ ] `src/app/api/[[...route]]/route.ts` にHonoをNext.jsルートハンドラとしてマウントする
-- [ ] `src/api/chat.ts` にチャットAPIのルートハンドラを実装する
-  - [ ] `POST /api/chat/session` — 新規セッションを作成する
-  - [ ] `POST /api/chat/message` — メッセージを送信してAI応答を返す
-    - [ ] セッションのメッセージ履歴をMongoDBから取得する
-    - [ ] Mastraエージェントにメッセージ履歴を渡して応答を生成する
-    - [ ] ユーザーメッセージとAI応答をMongoDBに保存する
-  - [ ] `GET /api/chat/session/:id/messages` — セッションのメッセージ履歴を取得する
+- [x] `src/app/api/[[...route]]/route.ts` にHonoをNext.jsルートハンドラとしてマウントする
+- [x] `src/api/chat.ts` にチャットAPIのルートハンドラを実装する
+  - [x] `POST /api/chat/session` — 新規セッションを作成する
+  - [x] `POST /api/chat/message` — メッセージを送信してAI応答を返す
+    - [x] セッションのメッセージ履歴をMongoDBから取得する
+    - [x] Mastraエージェントにメッセージ履歴を渡して応答を生成する
+    - [x] ユーザーメッセージとAI応答をMongoDBに保存する
+  - [x] `GET /api/chat/session/:id/messages` — セッションのメッセージ履歴を取得する
 
 ---
 
