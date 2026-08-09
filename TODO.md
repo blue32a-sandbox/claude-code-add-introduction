@@ -6,16 +6,15 @@ AIチャットWebアプリケーションの構築手順です。
 
 ## Phase 1: プロジェクトセットアップ
 
-- [ ] Next.jsプロジェクトを作成する（App Router、TypeScript、TailwindCSS）
-- [ ] 依存パッケージをインストールする
-  - [ ] `hono` `@hono/node-server`
-  - [ ] `@mastra/core` `@mastra/deployer`
-  - [ ] `@anthropic-ai/sdk`
-  - [ ] `prisma` `@prisma/client`
-- [ ] `.env.local` を作成し、環境変数を設定する
-  - [ ] `ANTHROPIC_API_KEY`
-  - [ ] `MONGODB_URL`
-- [ ] `.gitignore` に `.env.local` が含まれていることを確認する
+- [x] Next.jsプロジェクトを作成する（App Router、TypeScript、TailwindCSS）
+- [x] 依存パッケージをインストールする
+  - [x] `hono`
+  - [x] `@mastra/core` / `@ai-sdk/anthropic`（Mastra v1はAI SDKプロバイダーを使用）
+  - [x] `prisma` `@prisma/client`
+- [x] `.env.local` を作成し、環境変数を設定する
+  - [x] `ANTHROPIC_API_KEY`
+  - [x] `MONGODB_URL`
+- [x] `.gitignore` に `.env.local` が含まれていることを確認する（`.env*` で対応済み）
 
 ---
 
