@@ -81,9 +81,9 @@ AIチャットWebアプリケーションの構築手順です。
 
 ## Phase 7: デプロイ準備（Cloud Run）
 
-- [ ] `next.config.ts` に `output: "standalone"` を設定する
-- [ ] `Dockerfile` を作成する（Next.js standaloneモード）
-- [ ] `.dockerignore` を作成する
+- [x] `next.config.ts` に `output: "standalone"` を設定する
+- [x] `Dockerfile` を作成する（Next.js standaloneモード）
+- [x] `.dockerignore` を作成する
 - [ ] Dockerイメージをビルドしてローカルで動作確認する
 - [ ] Google Cloud プロジェクトを設定する
   - [ ] Artifact Registry リポジトリを作成する
