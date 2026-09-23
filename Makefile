@@ -1,37 +1,31 @@
 # ============================================================
 # 設定変数 — 必要に応じて上書き可能
-#   make deploy PROJECT_ID=my-project
+#   make deploy DEPLOY_BRANCH=main
 # ============================================================
-PROJECT_ID  ?= ai-chat-by-claude-509509
-REGION      ?= asia-northeast1
-SERVICE     ?= ai-chat
-REGISTRY    := $(REGION)-docker.pkg.dev
-IMAGE       := $(REGISTRY)/$(PROJECT_ID)/$(SERVICE)/$(SERVICE):latest
+PROJECT_ID    ?= ai-chat-by-claude-509509
+DEPLOY_BRANCH ?= ai-chat
 
-.PHONY: install setup dev build \
-        db-up db-down \
-        docker-build docker-push deploy \
-        help
+# deploy 実行時にのみ評価する（遅延評価）
+CURRENT_BRANCH = $(shell git rev-parse --abbrev-ref HEAD)
+UNCOMMITTED    = $(shell git status --porcelain)
+
+.PHONY: help init dev build deploy db-up db-down
 
 # ---- デフォルト ------------------------------------------------
 help:
 	@echo "使用可能なコマンド:"
-	@echo "  make install       依存パッケージのインストール"
-	@echo "  make setup         install + Prismaクライアント生成"
-	@echo "  make dev           開発サーバーの起動"
-	@echo "  make build         プロダクションビルド"
-	@echo "  make db-up         MongoDBをバックグラウンドで起動"
-	@echo "  make db-down       MongoDBを停止・削除"
-	@echo "  make docker-build  Dockerイメージのビルド"
-	@echo "  make docker-push   Artifact Registryへのプッシュ"
-	@echo "  make deploy        Cloud Runへのデプロイ（docker-push含む）"
+	@echo "  make init      初期化（依存パッケージのインストール + Prismaクライアント生成）"
+	@echo "  make dev       開発サーバーの起動"
+	@echo "  make build     プロダクションビルド"
+	@echo "  make deploy    Cloud Runへのデプロイ（$(DEPLOY_BRANCH) ブランチをGitHubへpush）"
+	@echo "  make db-up     ローカルMongoDBをバックグラウンドで起動"
+	@echo "  make db-down   ローカルMongoDBを停止・削除"
 
 # ---- ローカル開発 -----------------------------------------------
-install:
+init:
 	npm install
-
-setup: install
 	npx prisma generate
+	$(if $(wildcard .env.local),,$(warning .env.local がありません。ANTHROPIC_API_KEY と MONGODB_URL を設定してください))
 
 dev:
 	npm run dev
@@ -46,20 +40,10 @@ db-down:
 	docker compose down
 
 # ---- デプロイ --------------------------------------------------
-docker-build:
-	docker build -t $(IMAGE) .
-
-docker-push: docker-build
-	docker push $(IMAGE)
-
-deploy: docker-push
-	gcloud run deploy $(SERVICE) \
-		--image $(IMAGE) \
-		--region $(REGION) \
-		--platform managed \
-		--allow-unauthenticated
-	@echo ""
-	@echo "デプロイ完了。環境変数を未設定の場合は以下で設定してください:"
-	@echo "  gcloud run services update $(SERVICE) \\"
-	@echo "    --region $(REGION) \\"
-	@echo "    --set-env-vars ANTHROPIC_API_KEY=<key>,MONGODB_URL=<url>"
+# Cloud Run は GitHub の $(DEPLOY_BRANCH) ブランチへの push を契機に
+# Cloud Build でビルド・デプロイされる（継続的デプロイ）。
+deploy:
+	$(if $(filter $(DEPLOY_BRANCH),$(CURRENT_BRANCH)),,$(error 現在のブランチ($(CURRENT_BRANCH))がデプロイ対象($(DEPLOY_BRANCH))と異なります))
+	$(if $(UNCOMMITTED),$(warning 未コミットの変更があります。デプロイされるのはコミット済みの内容のみです))
+	git push origin $(DEPLOY_BRANCH)
+	@echo ビルド状況: https://console.cloud.google.com/cloud-build/builds?project=$(PROJECT_ID)

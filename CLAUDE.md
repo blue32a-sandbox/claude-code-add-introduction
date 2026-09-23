@@ -113,18 +113,18 @@ MONGODB_URL=              # MongoDB接続文字列
 コマンドは `Makefile` にまとめています。`make help` で一覧を確認できます。
 
 ```bash
-make setup        # 依存パッケージのインストール + Prismaクライアント生成
+make init         # 初期化（依存パッケージのインストール + Prismaクライアント生成）
 make dev          # 開発サーバーの起動
 make build        # プロダクションビルド
-make docker-build # Dockerイメージのビルド
-make docker-push  # Artifact Registryへのプッシュ
-make deploy       # Cloud Runへのデプロイ（docker-push含む）
+make deploy       # Cloud Runへのデプロイ（デプロイ対象ブランチをGitHubへpush）
+make db-up        # ローカルMongoDBの起動（docker compose）
+make db-down      # ローカルMongoDBの停止・削除
 ```
 
-デプロイ時にプロジェクトIDを指定する場合:
+デプロイ対象ブランチ（既定: `ai-chat`）を変更する場合:
 
 ```bash
-make deploy PROJECT_ID=my-gcp-project
+make deploy DEPLOY_BRANCH=main
 ```
 
 npm スクリプトを直接実行する場合:
