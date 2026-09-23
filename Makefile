@@ -2,7 +2,7 @@
 # 設定変数 — 必要に応じて上書き可能
 #   make deploy PROJECT_ID=my-project
 # ============================================================
-PROJECT_ID  ?= your-gcp-project-id
+PROJECT_ID  ?= ai-chat-by-claude-509509
 REGION      ?= asia-northeast1
 SERVICE     ?= ai-chat
 REGISTRY    := $(REGION)-docker.pkg.dev
