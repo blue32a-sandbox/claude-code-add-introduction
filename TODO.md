@@ -84,10 +84,10 @@ AIチャットWebアプリケーションの構築手順です。
 - [x] `next.config.ts` に `output: "standalone"` を設定する
 - [x] `Dockerfile` を作成する（Next.js standaloneモード）
 - [x] `.dockerignore` を作成する
-- [ ] Dockerイメージをビルドしてローカルで動作確認する
-- [ ] Google Cloud プロジェクトを設定する
-  - [ ] Artifact Registry リポジトリを作成する
-  - [ ] DockerイメージをArtifact Registryにプッシュする
-- [ ] Cloud Runサービスをデプロイする
-  - [ ] 環境変数（`ANTHROPIC_API_KEY`、`MONGODB_URL`）をCloud Runに設定する
-- [ ] デプロイ後の動作確認をする
+- [x] Google Cloud プロジェクトを設定する（`ai-chat-by-claude-509509`）
+- [x] Secret Manager に `ANTHROPIC_API_KEY`・`MONGODB_URL` を登録する
+  - [x] Cloud Run実行サービスアカウントに `roles/secretmanager.secretAccessor` を付与する
+- [x] Cloud Runサービスを作成する（GitHub `ai-chat` ブランチから Cloud Build で継続的デプロイ）
+  - [x] シークレットを環境変数としてCloud Runに設定する
+- [x] Atlas の Network Access で Cloud Run からの接続を許可する
+- [x] デプロイ後の動作確認をする
