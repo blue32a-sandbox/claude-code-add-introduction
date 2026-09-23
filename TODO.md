@@ -91,3 +91,45 @@ AIチャットWebアプリケーションの構築手順です。
   - [x] シークレットを環境変数としてCloud Runに設定する
 - [x] Atlas の Network Access で Cloud Run からの接続を許可する
 - [x] デプロイ後の動作確認をする
+
+---
+
+## Phase 8: 残タスク（不具合修正・改善）
+
+### 優先度: 高（不具合）
+
+- [ ] 日本語入力の変換確定（Enter）で送信されないようにする（`MessageInput.tsx` で `isComposing` を判定する）
+- [ ] フロントエンドでAPIエラーを表示する（`page.tsx`）
+  - [ ] セッション作成に失敗した場合、エラーを表示して再試行できるようにする（現状は入力欄が無効のまま固まる）
+  - [ ] メッセージ送信に失敗した場合（`res.ok` が false・通信エラー）、エラーを表示する（現状は応答が返らず無反応）
+- [ ] APIのエラーハンドリングを実装する（`src/api/chat.ts`）
+  - [ ] Hono の `onError` でJSON形式のエラーレスポンスを返す
+  - [ ] リクエストを検証する（`sessionId` のObjectId形式、`content` の空文字・最大文字数、不正なJSON）
+  - [ ] 存在しないセッションへの送信はAI呼び出し前に404を返す（現状はAI応答の生成・保存後に `session.update` が失敗して500になり、孤立したメッセージが残る）
+- [ ] メッセージ履歴の並び順を保証する（`createMany` でユーザーとAIのメッセージが同じ `createdAt` になり得るため、`id` を第2ソートキーにするか1件ずつ作成する）
+- [ ] 画面の高さを固定する（`body` が `min-h-full` のため、長い会話でページ全体がスクロールし入力欄が画面外に出る。`h-dvh` 等で固定する）
+- [ ] ダークモード時の配色崩れを直す（`globals.css` の `prefers-color-scheme: dark` で背景だけ黒くなり、白いヘッダー・入力欄と混在する。グレー系配色に統一する）
+- [ ] `layout.tsx` の `<html lang="en">` を `lang="ja"` にする
+
+### 優先度: 中（コスト・セキュリティ）
+
+- [ ] AIに渡す履歴を直近N件に制限する（現状は全履歴を毎回送信し、会話が長いほどトークン費用が増える）
+- [ ] 応答の最大トークン数を設定する
+- [ ] IP単位のレート制限を実装する（認証なしで公開しているため、API費用の悪用対策）
+- [ ] セッションIDの推測による会話の閲覧・書き込みを防ぐ（ObjectIdは推測されやすく、`GET /api/chat/session/:id/messages` で他人の会話を取得できる。ランダムなトークンを発行するか、未使用のGET APIを削除する）
+- [ ] Cloud Run の最大インスタンス数と予算アラートを設定する（コンソール）
+
+### 優先度: 低（UX・保守性）
+
+- [ ] AI応答待ちの間、「入力中…」などのインジケーターを表示する
+- [ ] 「新しい会話」ボタンを追加する
+- [ ] リロード後に会話を復元する（`sessionId` を `localStorage` に保存し、`GET /api/chat/session/:id/messages` で履歴を取得する）
+- [ ] 空のセッションが溜まらないようにする（現状はページ表示のたびに作成されるため、初回メッセージ送信時に作成する）
+- [ ] `Message` に `@@index([sessionId, createdAt])` を追加し `npx prisma db push` する
+- [ ] `session.update({ data: {} })` で `updatedAt` が更新されているか確認し、必要なら明示的に設定する
+- [ ] `src/mastra/index.ts` のMastraインスタンスを経由してエージェントを取得する（現状は `chatAgent` を直接importしており、インスタンスが未使用）
+- [ ] テンプレート由来の設定を整理する（パッケージ名 `nextjs-temp`、`body` の `font-family` で上書きされ効いていない Geist フォント）
+- [ ] `.env.example` を追加する（`.gitignore` に `!.env.example` を追記する）
+- [ ] `README.md` のブランチ一覧に `ai-chat` を追記する
+- [ ] APIルートのテストを追加する（Vitest）
+- [ ] `main` へマージし、Cloud Run のデプロイ対象ブランチと `Makefile` の `DEPLOY_BRANCH` を切り替える
