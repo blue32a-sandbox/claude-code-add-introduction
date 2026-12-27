@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 本書は要件の要点をまとめたものである。各節の詳細は `doc/` 配下の対応するドキュメントを参照すること。仕様に迷ったら必ず詳細ドキュメントを確認する。
 
+Next.js に関する注意（`next dev` が自動で生成・更新する。手で編集しない）：@AGENTS.md
+
 ## 1. システム概要
 
 営業（メンバー）が日々の顧客訪問を日報として記録し、上長が確認・コメントするWebアプリケーション。
