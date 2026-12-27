@@ -4,17 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node src/server.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "gcp-build": "npm run build",
+    "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "test": "vitest",
     "test:run": "vitest run",
-    "typecheck": "tsc",
+    "typecheck": "next typegen && tsc",
     "prepare": "node .husky/install.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "husky": "^9.1.7",
@@ -24,5 +29,10 @@
   },
   "engines": {
     "node": "24.x"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

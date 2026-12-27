@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 本書は要件の要点をまとめたものである。各節の詳細は `doc/` 配下の対応するドキュメントを参照すること。仕様に迷ったら必ず詳細ドキュメントを確認する。
 
+Next.js に関する注意（`next dev` が自動で生成・更新する。手で編集しない）：@AGENTS.md
+
 ## 1. システム概要
 
 営業（メンバー）が日々の顧客訪問を日報として記録し、上長が確認・コメントするWebアプリケーション。
@@ -185,35 +187,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **DBスキーマ定義:** Prisma.js
 **テスト:** Vitest
 **デプロイ:** Google Cloud Run
-**Linter:** ESLint v10 + typescript-eslint（recommended、Next.js 導入時に `eslint-config-next` と互換性の問題が出たら v9 への変更を検討する、設定は `eslint.config.js`。Next.js 用の設定は Next.js 導入時に追加する）
+**Linter:** ESLint v10 + typescript-eslint（recommended、Next.js 導入時に `eslint-config-next` と互換性の問題が出たら v9 への変更を検討する、設定は `eslint.config.js`。Next.js 用の設定は #8 で追加する。それまでは Next.js が生成するファイルだけを対象外にしている）
 
 ### 7.1 コマンド
 
 ```bash
-npm start         # サーバーを起動（http://localhost:8080、ポートは環境変数 PORT で変更可）
+npm run dev       # 開発サーバーを起動（http://localhost:3000）
+npm run build     # 本番用にビルド
+npm start         # ビルド結果を起動（ポートは環境変数 PORT、Cloud Run もこれで起動する）
 npm run lint      # Lint を実行
 npm run lint:fix  # 自動修正できる問題を修正
 npm test          # テストをウォッチモードで実行
 npm run test:run  # テストを1回だけ実行
-npm run typecheck # 型チェック（tsc、出力なし）
+npm run typecheck # 型チェック（next typegen で型を生成してから tsc）
 ```
 
 - コミット時に Husky の pre-commit フック（`.husky/pre-commit`）で lint・型チェック・テストを実行する。失敗するとコミットされない。フックは `npm install` 時に `prepare` スクリプトで有効になる。
-- 現在のアプリは Cloud Run へのデプロイ確認用の Hello World（`src/server.ts`、Node.js の `node:http` のみ）。Next.js 導入時に置き換える。
-- TypeScript はビルドせず、Node.js 24 の型除去（type stripping）でそのまま実行する。そのため型だけを除去できる構文のみ使う（`erasableSyntaxOnly`）。import は拡張子付き（`./app.ts`）で書く。`package.json` は `"type": "module"`（`.ts` / `.js` は ESM として扱われる）。
-- TypeScript の設定は `tsconfig.json`（strict、`moduleResolution: bundler`、`noEmit`）。TypeScript 6 は `types` の既定が空のため、グローバル型は `types` に明示する（現在は `node` のみ）。
+- アプリは Next.js（App Router）。ページ・レイアウトは `src/app/` に置く。`src/` 配下は `@/*` のパスエイリアスで import できる。現在のトップページ（`src/app/page.tsx`）は仮のもの。
+- `package.json` は `"type": "module"`（`.ts` / `.js` は ESM として扱われる）。型だけを除去できる構文のみ使う（`erasableSyntaxOnly`、`enum` などは使わない）。
+- `next-env.d.ts` と `.next/` は Next.js が生成するのでコミットしない。
+- TypeScript の設定は `tsconfig.json`（strict、`moduleResolution: bundler`、`noEmit`、`jsx: react-jsx`、Next.js プラグイン）。`next build` が足りない設定を自動で追記することがあるので、差分が出たら内容を確認してコミットする。TypeScript 6 は `types` の既定が空のため、グローバル型は `types` に明示する（現在は `node` のみ）。
 
 - テストは Vitest（設定は `vitest.config.ts`）。テストファイルは `*.test.ts`（または `*.spec.ts`）とし、`tests/` に置く（`src/` と同じ構成でサブディレクトリを切る）。
-- 画面（React コンポーネント）のテスト用の設定（jsdom、Testing Library など）は Next.js 導入時に追加する。
+- 画面（React コンポーネント）のテスト用の設定（jsdom、Testing Library など）は #9 で追加する。それまでは `react-dom/server` の描画結果でテストする（`tests/app/page.test.ts`）。
 
 ### 7.2 CI/CD
 
 - 開発の基点ブランチは `daily-report`。`main` へはマージしない。Pull Request も `daily-report` に向けて作る。
 - GitHub Actions（`.github/workflows/ci-cd.yml`）で実行する。
-  - Pull Request と daily-report への push：lint・型チェック・テスト。
+  - Pull Request と daily-report への push：lint・型チェック・テスト・ビルド。
   - daily-report への push と手動実行：CI が通ったら Cloud Run にデプロイする。
 - デプロイ先：GCP プロジェクト `daily-report-by-claude`、リージョン `asia-northeast1`、サービス名 `daily-report`。
-- デプロイは `gcloud run deploy --source`（Cloud Build でソースからビルド）。アップロード対象外のファイルは `.gcloudignore` に書く。
+- デプロイは `gcloud run deploy --source`（Cloud Build でソースからビルド）。ビルドでは `package.json` の `gcp-build`（`npm run build`）が開発用パッケージを含めた状態で実行され、その後は本番用のパッケージだけで `npm start` が起動する。アップロード対象外のファイルは `.gcloudignore` に書く。
 - GitHub Actions から GCP へは Workload Identity Federation で認証する（サービスアカウントキーは使わない）。GitHub リポジトリの Variables に `GCP_WORKLOAD_IDENTITY_PROVIDER` と `GCP_SERVICE_ACCOUNT` を設定する。
 
 ### 7.3 Makefile
@@ -223,7 +228,7 @@ npm run typecheck # 型チェック（tsc、出力なし）
 
 | ターゲット | 内容 |
 |---|---|
-| `ci` | lint・型チェック・テスト |
+| `ci` | lint・型チェック・テスト・ビルド |
 | `deploy` | Cloud Run にデプロイ |
 | `url` | サービスの URL を表示 |
 | `setup-gcp` | API の有効化、ビルド用サービスアカウントへの権限付与（初回のみ、オーナー権限で実行） |
