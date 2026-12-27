@@ -8,3 +8,4 @@ doc/
 .env*
 *.tsbuildinfo
 tests/
+.next/

@@ -13,6 +13,8 @@ concurrency:
 env:
   # CI では Git フックをインストールしない
   HUSKY: 0
+  # Next.js の利用状況の送信を止める
+  NEXT_TELEMETRY_DISABLED: 1
   # デプロイ先（Makefile の変数と同じ値にする）
   PROJECT_ID: daily-report-by-claude
   REGION: asia-northeast1
@@ -20,7 +22,7 @@ env:
 
 jobs:
   ci:
-    name: Lint / Typecheck / Test
+    name: Lint / Typecheck / Test / Build
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -39,6 +41,8 @@ jobs:
       - run: npm run typecheck
 
       - run: npm run test:run
+
+      - run: npm run build
 
   deploy:
     name: Deploy to Cloud Run
