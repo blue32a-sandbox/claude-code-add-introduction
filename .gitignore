@@ -6,3 +6,6 @@
 
 # typescript
 *.tsbuildinfo
+
+# Claude Code（個人用の設定はコミットしない）
+.claude/settings.local.json

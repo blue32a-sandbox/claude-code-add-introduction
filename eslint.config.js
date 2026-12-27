@@ -2,9 +2,14 @@
 
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
+import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig({
   files: ["**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"],
   extends: [js.configs.recommended, tseslint.configs.recommended],
+  languageOptions: {
+    // 設定ファイルやスクリプトは Node.js で動くため Node.js のグローバル変数を許可する
+    globals: globals.node,
+  },
 });

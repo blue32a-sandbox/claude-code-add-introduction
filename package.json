@@ -2,15 +2,27 @@
   "name": "daily-report",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
+    "start": "node src/server.ts",
     "lint": "eslint",
-    "lint:fix": "eslint --fix"
+    "lint:fix": "eslint --fix",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "typecheck": "tsc",
+    "prepare": "node .husky/install.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
