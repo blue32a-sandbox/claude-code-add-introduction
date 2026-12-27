@@ -185,6 +185,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **DBスキーマ定義:** Prisma.js
 **テスト:** Vitest
 **デプロイ:** Google Cloud Run
+**Linter:** ESLint v10 + typescript-eslint（recommended、Next.js 導入時に `eslint-config-next` と互換性の問題が出たら v9 への変更を検討する、設定は `eslint.config.mjs`。Next.js 用の設定は Next.js 導入時に追加する）
+
+### 7.1 コマンド
+
+```bash
+npm run lint      # Lint を実行
+npm run lint:fix  # 自動修正できる問題を修正
+```
 
 ## 8. 未確定事項
 
