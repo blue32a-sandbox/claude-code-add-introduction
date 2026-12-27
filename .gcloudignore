@@ -1,0 +1,10 @@
+# gcloud run deploy --source でアップロードしないファイル
+.gcloudignore
+.git
+.gitignore
+.github/
+node_modules/
+doc/
+.env*
+*.tsbuildinfo
+tests/

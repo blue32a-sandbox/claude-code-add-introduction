@@ -185,14 +185,51 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **DBスキーマ定義:** Prisma.js
 **テスト:** Vitest
 **デプロイ:** Google Cloud Run
-**Linter:** ESLint v10 + typescript-eslint（recommended、Next.js 導入時に `eslint-config-next` と互換性の問題が出たら v9 への変更を検討する、設定は `eslint.config.mjs`。Next.js 用の設定は Next.js 導入時に追加する）
+**Linter:** ESLint v10 + typescript-eslint（recommended、Next.js 導入時に `eslint-config-next` と互換性の問題が出たら v9 への変更を検討する、設定は `eslint.config.js`。Next.js 用の設定は Next.js 導入時に追加する）
 
 ### 7.1 コマンド
 
 ```bash
+npm start         # サーバーを起動（http://localhost:8080、ポートは環境変数 PORT で変更可）
 npm run lint      # Lint を実行
 npm run lint:fix  # 自動修正できる問題を修正
+npm test          # テストをウォッチモードで実行
+npm run test:run  # テストを1回だけ実行
+npm run typecheck # 型チェック（tsc、出力なし）
 ```
+
+- コミット時に Husky の pre-commit フック（`.husky/pre-commit`）で lint・型チェック・テストを実行する。失敗するとコミットされない。フックは `npm install` 時に `prepare` スクリプトで有効になる。
+- 現在のアプリは Cloud Run へのデプロイ確認用の Hello World（`src/server.ts`、Node.js の `node:http` のみ）。Next.js 導入時に置き換える。
+- TypeScript はビルドせず、Node.js 24 の型除去（type stripping）でそのまま実行する。そのため型だけを除去できる構文のみ使う（`erasableSyntaxOnly`）。import は拡張子付き（`./app.ts`）で書く。`package.json` は `"type": "module"`（`.ts` / `.js` は ESM として扱われる）。
+- TypeScript の設定は `tsconfig.json`（strict、`moduleResolution: bundler`、`noEmit`）。TypeScript 6 は `types` の既定が空のため、グローバル型は `types` に明示する（現在は `node` のみ）。
+
+- テストは Vitest（設定は `vitest.config.ts`）。テストファイルは `*.test.ts`（または `*.spec.ts`）とし、`tests/` に置く（`src/` と同じ構成でサブディレクトリを切る）。
+- 画面（React コンポーネント）のテスト用の設定（jsdom、Testing Library など）は Next.js 導入時に追加する。
+
+### 7.2 CI/CD
+
+- 開発の基点ブランチは `daily-report`。`main` へはマージしない。Pull Request も `daily-report` に向けて作る。
+- GitHub Actions（`.github/workflows/ci-cd.yml`）で実行する。
+  - Pull Request と daily-report への push：lint・型チェック・テスト。
+  - daily-report への push と手動実行：CI が通ったら Cloud Run にデプロイする。
+- デプロイ先：GCP プロジェクト `daily-report-by-claude`、リージョン `asia-northeast1`、サービス名 `daily-report`。
+- デプロイは `gcloud run deploy --source`（Cloud Build でソースからビルド）。アップロード対象外のファイルは `.gcloudignore` に書く。
+- GitHub Actions から GCP へは Workload Identity Federation で認証する（サービスアカウントキーは使わない）。GitHub リポジトリの Variables に `GCP_WORKLOAD_IDENTITY_PROVIDER` と `GCP_SERVICE_ACCOUNT` を設定する。
+
+### 7.3 Makefile
+
+- デプロイ・初期セットアップなどのコマンドは `Makefile` に**まとめて記録する**。ただし実行に make は使わず、Makefile に書かれたコマンドを直接実行する（GitHub Actions も同様）。
+- コマンドを変更するときは、Makefile と `.github/workflows/ci-cd.yml` の両方をそろえる。デプロイ先の値（プロジェクト・リージョン・サービス名）も両方で同じにする。
+
+| ターゲット | 内容 |
+|---|---|
+| `ci` | lint・型チェック・テスト |
+| `deploy` | Cloud Run にデプロイ |
+| `url` | サービスの URL を表示 |
+| `setup-gcp` | API の有効化、ビルド用サービスアカウントへの権限付与（初回のみ、オーナー権限で実行） |
+| `setup-github` | GitHub Actions 用の Workload Identity Federation とデプロイ用サービスアカウントの作成（初回のみ、オーナー権限で実行） |
+| `github-vars` | GitHub リポジトリに設定する Variables の値を表示 |
+| `allow-public` | サービスを未認証で公開（初回デプロイ後に1回だけ） |
 
 ## 8. 未確定事項
 
