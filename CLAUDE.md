@@ -218,7 +218,7 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
   - Pull Request と daily-report への push：lint・型チェック・テスト・ビルド。
   - daily-report への push と手動実行：CI が通ったら Cloud Run にデプロイする。
 - デプロイ先：GCP プロジェクト `daily-report-by-claude`、リージョン `asia-northeast1`、サービス名 `daily-report`。
-- デプロイは `gcloud run deploy --source`（Cloud Build でソースからビルド）。アップロード対象外のファイルは `.gcloudignore` に書く。
+- デプロイは `gcloud run deploy --source`（Cloud Build でソースからビルド）。ビルドでは `package.json` の `gcp-build`（`npm run build`）が開発用パッケージを含めた状態で実行され、その後は本番用のパッケージだけで `npm start` が起動する。アップロード対象外のファイルは `.gcloudignore` に書く。
 - GitHub Actions から GCP へは Workload Identity Federation で認証する（サービスアカウントキーは使わない）。GitHub リポジトリの Variables に `GCP_WORKLOAD_IDENTITY_PROVIDER` と `GCP_SERVICE_ACCOUNT` を設定する。
 
 ### 7.3 Makefile
