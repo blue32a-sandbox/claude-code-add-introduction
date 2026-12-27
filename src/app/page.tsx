@@ -3,7 +3,7 @@ export default function Page() {
   return (
     <main>
       <h1>営業日報システム</h1>
-      <p>Hello World</p>
+      <p>Hello Next.js</p>
     </main>
   );
 }

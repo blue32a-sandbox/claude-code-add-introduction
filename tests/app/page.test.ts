@@ -5,9 +5,9 @@ import Page from "../../src/app/page.tsx";
 
 // React コンポーネントのテスト環境（#9）が整うまでは、サーバー側の描画結果で確認する
 describe("トップページ", () => {
-  it("システム名と Hello World を表示する", () => {
+  it("システム名と Hello Next.js を表示する", () => {
     const html = renderToStaticMarkup(createElement(Page));
     expect(html).toContain("<h1>営業日報システム</h1>");
-    expect(html).toContain("Hello World");
+    expect(html).toContain("Hello Next.js");
   });
 });
