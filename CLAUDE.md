@@ -241,6 +241,42 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 | `github-vars`  | GitHub リポジトリに設定する Variables の値を表示                                                                      |
 | `allow-public` | サービスを未認証で公開（初回デプロイ後に1回だけ）                                                                     |
 
+### 7.4 Git Worktree での並行作業
+
+複数の作業を同時に進めるときは、リポジトリの中の `.claude/worktrees/<名前>` に worktree を作る（Claude Code の `--worktree` と同じ場所）。このディレクトリは Git・ESLint・Prettier・tsc・`gcloud run deploy --source` の対象から外してある。lint やテストは、それぞれの worktree の中で実行する。
+
+1. worktree を `origin/daily-report` から作る。
+
+   ```bash
+   git fetch origin
+   git worktree add --no-track -b <ブランチ> .claude/worktrees/<名前> origin/daily-report
+   ```
+
+   `claude --worktree <名前>` で作ると、既定ではリモートの既定ブランチ（`main`）が基点になる。作業を始める前に、worktree の中で切り直す。
+
+   ```bash
+   git fetch origin
+   git switch --no-track -c <ブランチ> origin/daily-report
+   ```
+
+2. worktree の中で `npm ci` を実行する。**実行するまでは pre-commit フックが動かず、エラーも出ないままコミットできてしまうことがある**。`npm ci` で `.husky/_` が作られ、フックが有効になる（`npx husky install` や `npx husky init` は使わない）。
+3. 開発サーバーは、ほかの worktree と重ならないポートを環境変数 `PORT` で指定して起動する（`.env` に書いても効かない）。指定しない場合は 3000 から順に空いているポートが使われるので、起動時に表示される URL を確認する。
+
+   ```bash
+   PORT=3001 npm run dev            # bash
+   $env:PORT = 3001; npm run dev    # PowerShell
+   ```
+
+4. 終わったら開発サーバーを止め、worktree とブランチを削除する。
+
+   ```bash
+   git worktree remove .claude/worktrees/<名前>
+   git branch -d <ブランチ>
+   ```
+
+- `core.hooksPath` は `.git/config` にあり、すべての worktree で共通。`npm ci` を実行すると `.husky/_`（それぞれの worktree の中を指す相対パス）になる。
+- Next.js は worktree を認識して、その中をプロジェクトのルートとする。`turbopack.root` の設定は不要（Next.js 16.5.3 で確認）。
+
 ## 8. 未確定事項
 
 以下は仕様間で食い違い・未決定があるため、実装時に確認すること。
