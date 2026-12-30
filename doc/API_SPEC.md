@@ -4,15 +4,15 @@
 
 ### 1.1 基本
 
-| 項目 | 内容 |
-|---|---|
-| ベースURL | `/api` |
-| 形式 | JSON（`Content-Type: application/json`） |
-| 文字コード | UTF-8 |
-| 日付 | `YYYY-MM-DD`（例：`2026-12-06`） |
-| 時刻 | `HH:mm`（例：`14:30`） |
-| 日時 | ISO 8601（例：`2026-12-06T18:30:00+09:00`） |
-| 命名 | JSONのキーは snake_case |
+| 項目       | 内容                                        |
+| ---------- | ------------------------------------------- |
+| ベースURL  | `/api`                                      |
+| 形式       | JSON（`Content-Type: application/json`）    |
+| 文字コード | UTF-8                                       |
+| 日付       | `YYYY-MM-DD`（例：`2026-12-06`）            |
+| 時刻       | `HH:mm`（例：`14:30`）                      |
+| 日時       | ISO 8601（例：`2026-12-06T18:30:00+09:00`） |
+| 命名       | JSONのキーは snake_case                     |
 
 ### 1.2 認証
 
@@ -24,24 +24,24 @@
 
 ### 1.3 ロール
 
-| ロール | 値 | 説明 |
-|---|---|---|
-| メンバー | `member` | 日報を作成する営業 |
-| 上長 | `manager` | 部下の日報の閲覧・コメント、マスタ管理を行う |
+| ロール   | 値        | 説明                                         |
+| -------- | --------- | -------------------------------------------- |
+| メンバー | `member`  | 日報を作成する営業                           |
+| 上長     | `manager` | 部下の日報の閲覧・コメント、マスタ管理を行う |
 
 ### 1.4 ステータスコード
 
-| コード | 意味 |
-|---|---|
-| 200 | 成功 |
-| 201 | 作成成功 |
-| 204 | 成功（レスポンス本文なし） |
-| 400 | 入力エラー |
-| 401 | 未認証 |
-| 403 | 権限なし |
-| 404 | 対象が存在しない（または閲覧権限がない） |
-| 409 | 重複（同じ日の日報、メールアドレスの重複など） |
-| 500 | サーバーエラー |
+| コード | 意味                                           |
+| ------ | ---------------------------------------------- |
+| 200    | 成功                                           |
+| 201    | 作成成功                                       |
+| 204    | 成功（レスポンス本文なし）                     |
+| 400    | 入力エラー                                     |
+| 401    | 未認証                                         |
+| 403    | 権限なし                                       |
+| 404    | 対象が存在しない（または閲覧権限がない）       |
+| 409    | 重複（同じ日の日報、メールアドレスの重複など） |
+| 500    | サーバーエラー                                 |
 
 ### 1.5 エラーレスポンス
 
@@ -57,14 +57,14 @@
 }
 ```
 
-| code | ステータス |
-|---|---|
-| `VALIDATION_ERROR` | 400 |
-| `UNAUTHORIZED` | 401 |
-| `FORBIDDEN` | 403 |
-| `NOT_FOUND` | 404 |
-| `CONFLICT` | 409 |
-| `INTERNAL_ERROR` | 500 |
+| code               | ステータス |
+| ------------------ | ---------- |
+| `VALIDATION_ERROR` | 400        |
+| `UNAUTHORIZED`     | 401        |
+| `FORBIDDEN`        | 403        |
+| `NOT_FOUND`        | 404        |
+| `CONFLICT`         | 409        |
+| `INTERNAL_ERROR`   | 500        |
 
 ### 1.6 一覧APIのページング
 
@@ -81,29 +81,29 @@
 
 ## 2. API一覧
 
-| No | メソッド | パス | 概要 | 利用ロール | 対応画面 |
-|---|---|---|---|---|---|
-| A-01 | POST | `/api/auth/login` | ログイン | 全員（未認証） | SCR-01 |
-| A-02 | POST | `/api/auth/logout` | ログアウト | 全員 | 共通ヘッダー |
-| A-03 | GET | `/api/auth/me` | ログインユーザー情報の取得 | 全員 | 共通ヘッダー |
-| R-01 | GET | `/api/reports` | 日報一覧の取得 | 全員 | SCR-02 |
-| R-02 | POST | `/api/reports` | 日報の作成 | member | SCR-03 |
-| R-03 | GET | `/api/reports/{report_id}` | 日報詳細の取得 | 全員 | SCR-03, SCR-04 |
-| R-04 | PUT | `/api/reports/{report_id}` | 日報の更新 | member（作成者） | SCR-03 |
-| C-01 | POST | `/api/reports/{report_id}/comments` | コメントの投稿 | manager | SCR-04 |
-| C-02 | PUT | `/api/comments/{comment_id}` | コメントの更新 | manager（投稿者） | SCR-04 |
-| C-03 | DELETE | `/api/comments/{comment_id}` | コメントの削除 | manager（投稿者） | SCR-04 |
-| K-01 | GET | `/api/customers` | 顧客一覧の取得 | 全員 | SCR-03, SCR-05 |
-| K-02 | POST | `/api/customers` | 顧客の登録 | manager | SCR-07 |
-| K-03 | GET | `/api/customers/{customer_id}` | 顧客詳細の取得 | 全員 | SCR-06, SCR-07 |
-| K-04 | PUT | `/api/customers/{customer_id}` | 顧客の更新 | manager | SCR-07 |
-| K-05 | DELETE | `/api/customers/{customer_id}` | 顧客の削除（論理削除） | manager | SCR-07 |
-| K-06 | GET | `/api/customers/{customer_id}/visits` | 顧客への訪問履歴の取得 | 全員 | SCR-06 |
-| S-01 | GET | `/api/sales-staff` | 営業一覧の取得 | 全員 | SCR-02, SCR-05, SCR-07, SCR-08 |
-| S-02 | POST | `/api/sales-staff` | 営業の登録 | manager | SCR-09 |
-| S-03 | GET | `/api/sales-staff/{sales_id}` | 営業詳細の取得 | manager | SCR-09 |
-| S-04 | PUT | `/api/sales-staff/{sales_id}` | 営業の更新 | manager | SCR-09 |
-| S-05 | DELETE | `/api/sales-staff/{sales_id}` | 営業の削除（論理削除） | manager | SCR-09 |
+| No   | メソッド | パス                                  | 概要                       | 利用ロール        | 対応画面                       |
+| ---- | -------- | ------------------------------------- | -------------------------- | ----------------- | ------------------------------ |
+| A-01 | POST     | `/api/auth/login`                     | ログイン                   | 全員（未認証）    | SCR-01                         |
+| A-02 | POST     | `/api/auth/logout`                    | ログアウト                 | 全員              | 共通ヘッダー                   |
+| A-03 | GET      | `/api/auth/me`                        | ログインユーザー情報の取得 | 全員              | 共通ヘッダー                   |
+| R-01 | GET      | `/api/reports`                        | 日報一覧の取得             | 全員              | SCR-02                         |
+| R-02 | POST     | `/api/reports`                        | 日報の作成                 | member            | SCR-03                         |
+| R-03 | GET      | `/api/reports/{report_id}`            | 日報詳細の取得             | 全員              | SCR-03, SCR-04                 |
+| R-04 | PUT      | `/api/reports/{report_id}`            | 日報の更新                 | member（作成者）  | SCR-03                         |
+| C-01 | POST     | `/api/reports/{report_id}/comments`   | コメントの投稿             | manager           | SCR-04                         |
+| C-02 | PUT      | `/api/comments/{comment_id}`          | コメントの更新             | manager（投稿者） | SCR-04                         |
+| C-03 | DELETE   | `/api/comments/{comment_id}`          | コメントの削除             | manager（投稿者） | SCR-04                         |
+| K-01 | GET      | `/api/customers`                      | 顧客一覧の取得             | 全員              | SCR-03, SCR-05                 |
+| K-02 | POST     | `/api/customers`                      | 顧客の登録                 | manager           | SCR-07                         |
+| K-03 | GET      | `/api/customers/{customer_id}`        | 顧客詳細の取得             | 全員              | SCR-06, SCR-07                 |
+| K-04 | PUT      | `/api/customers/{customer_id}`        | 顧客の更新                 | manager           | SCR-07                         |
+| K-05 | DELETE   | `/api/customers/{customer_id}`        | 顧客の削除（論理削除）     | manager           | SCR-07                         |
+| K-06 | GET      | `/api/customers/{customer_id}/visits` | 顧客への訪問履歴の取得     | 全員              | SCR-06                         |
+| S-01 | GET      | `/api/sales-staff`                    | 営業一覧の取得             | 全員              | SCR-02, SCR-05, SCR-07, SCR-08 |
+| S-02 | POST     | `/api/sales-staff`                    | 営業の登録                 | manager           | SCR-09                         |
+| S-03 | GET      | `/api/sales-staff/{sales_id}`         | 営業詳細の取得             | manager           | SCR-09                         |
+| S-04 | PUT      | `/api/sales-staff/{sales_id}`         | 営業の更新                 | manager           | SCR-09                         |
+| S-05 | DELETE   | `/api/sales-staff/{sales_id}`         | 営業の削除（論理削除）     | manager           | SCR-09                         |
 
 ---
 
@@ -120,10 +120,10 @@
 }
 ```
 
-| 項目 | 型 | 必須 | 備考 |
-|---|---|---|---|
-| email | string | ○ | メール形式 |
-| password | string | ○ | |
+| 項目     | 型     | 必須 | 備考       |
+| -------- | ------ | ---- | ---------- |
+| email    | string | ○    | メール形式 |
+| password | string | ○    |            |
 
 **レスポンス 200**
 
@@ -160,12 +160,12 @@
 
 **クエリパラメータ**
 
-| 項目 | 型 | 必須 | 備考 |
-|---|---|---|---|
-| date_from | date | | 報告日の開始 |
-| date_to | date | | 報告日の終了 |
-| sales_id | int | | managerのみ指定可。自分の部下以外を指定した場合は `403` |
-| page / per_page | int | | 1.6 参照 |
+| 項目            | 型   | 必須 | 備考                                                    |
+| --------------- | ---- | ---- | ------------------------------------------------------- |
+| date_from       | date |      | 報告日の開始                                            |
+| date_to         | date |      | 報告日の終了                                            |
+| sales_id        | int  |      | managerのみ指定可。自分の部下以外を指定した場合は `403` |
+| page / per_page | int  |      | 1.6 参照                                                |
 
 **取得範囲**
 
@@ -219,16 +219,16 @@
 }
 ```
 
-| 項目 | 型 | 必須 | 備考 |
-|---|---|---|---|
-| report_date | date | ○ | 同じ営業・同じ日の日報が既にある場合は `409` |
-| status | string | ○ | `draft` / `submitted` |
-| problem | string | | |
-| plan | string | | |
-| visits | array | | `submitted` の場合は1件以上必須 |
-| visits[].customer_id | int | ○ | 有効な顧客であること |
-| visits[].visit_time | string | | `HH:mm` |
-| visits[].content | string | ○ | |
+| 項目                 | 型     | 必須 | 備考                                         |
+| -------------------- | ------ | ---- | -------------------------------------------- |
+| report_date          | date   | ○    | 同じ営業・同じ日の日報が既にある場合は `409` |
+| status               | string | ○    | `draft` / `submitted`                        |
+| problem              | string |      |                                              |
+| plan                 | string |      |                                              |
+| visits               | array  |      | `submitted` の場合は1件以上必須              |
+| visits[].customer_id | int    | ○    | 有効な顧客であること                         |
+| visits[].visit_time  | string |      | `HH:mm`                                      |
+| visits[].content     | string | ○    |                                              |
 
 - `visits` の配列の順番を `sort_order` として保存する。
 - `status` が `submitted` の場合、`submitted_at` に現在日時を記録する。
@@ -305,9 +305,9 @@
 { "content": "価格の件、明日相談しましょう。" }
 ```
 
-| 項目 | 型 | 必須 | 備考 |
-|---|---|---|---|
-| content | string | ○ | |
+| 項目    | 型     | 必須 | 備考 |
+| ------- | ------ | ---- | ---- |
+| content | string | ○    |      |
 
 - 日報作成者の上長のみ投稿可。それ以外は `403`。
 - 下書きの日報には投稿不可（`404`）。
@@ -334,11 +334,11 @@
 
 **クエリパラメータ**
 
-| 項目 | 型 | 必須 | 備考 |
-|---|---|---|---|
-| name | string | | 顧客名の部分一致 |
-| assigned_sales_id | int | | 担当営業 |
-| page / per_page | int | | 1.6 参照 |
+| 項目              | 型     | 必須 | 備考             |
+| ----------------- | ------ | ---- | ---------------- |
+| name              | string |      | 顧客名の部分一致 |
+| assigned_sales_id | int    |      | 担当営業         |
+| page / per_page   | int    |      | 1.6 参照         |
 
 - 有効（`is_active = true`）な顧客のみ返す。
 
@@ -376,13 +376,13 @@
 }
 ```
 
-| 項目 | 型 | 必須 | 備考 |
-|---|---|---|---|
-| customer_name | string | ○ | |
-| contact_person | string | | |
-| address | string | | |
-| phone | string | | 数字とハイフンのみ |
-| assigned_sales_id | int | | 有効な営業であること |
+| 項目              | 型     | 必須 | 備考                 |
+| ----------------- | ------ | ---- | -------------------- |
+| customer_name     | string | ○    |                      |
+| contact_person    | string |      |                      |
+| address           | string |      |                      |
+| phone             | string |      | 数字とハイフンのみ   |
+| assigned_sales_id | int    |      | 有効な営業であること |
 
 **レスポンス 201**：K-03 と同じ形。
 
@@ -447,11 +447,11 @@
 
 **クエリパラメータ**
 
-| 項目 | 型 | 必須 | 備考 |
-|---|---|---|---|
-| role | string | | `member` / `manager` |
-| manager_id | int | | 指定した上長の部下のみ |
-| page / per_page | int | | 1.6 参照 |
+| 項目            | 型     | 必須 | 備考                   |
+| --------------- | ------ | ---- | ---------------------- |
+| role            | string |      | `member` / `manager`   |
+| manager_id      | int    |      | 指定した上長の部下のみ |
+| page / per_page | int    |      | 1.6 参照               |
 
 - 有効な営業のみ返す。
 - プルダウン用に全ロールが呼べる（メールアドレスなどはmanagerにのみ返す）。
@@ -489,14 +489,14 @@
 }
 ```
 
-| 項目 | 型 | 必須 | 備考 |
-|---|---|---|---|
-| name | string | ○ | |
-| email | string | ○ | メール形式。重複時は `409` |
-| password | string | ○ | 8文字以上 |
-| department | string | | |
-| role | string | ○ | `member` / `manager` |
-| manager_id | int | memberの場合○ | role が `manager` の営業を指定。role が `manager` の場合は `null` |
+| 項目       | 型     | 必須          | 備考                                                              |
+| ---------- | ------ | ------------- | ----------------------------------------------------------------- |
+| name       | string | ○             |                                                                   |
+| email      | string | ○             | メール形式。重複時は `409`                                        |
+| password   | string | ○             | 8文字以上                                                         |
+| department | string |               |                                                                   |
+| role       | string | ○             | `member` / `manager`                                              |
+| manager_id | int    | memberの場合○ | role が `manager` の営業を指定。role が `manager` の場合は `null` |
 
 **レスポンス 201**：S-03 と同じ形。
 

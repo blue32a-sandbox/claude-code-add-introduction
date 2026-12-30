@@ -1,0 +1,7 @@
+# .gitignore に書いたファイルは、Prettier が既定で対象外にする。ここにはそれ以外を書く。
+
+# npm が生成する
+package-lock.json
+
+# next dev が生成・更新する
+AGENTS.md
