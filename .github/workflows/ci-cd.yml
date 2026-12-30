@@ -22,7 +22,7 @@ env:
 
 jobs:
   ci:
-    name: Lint / Typecheck / Test / Build
+    name: Lint / Format / Typecheck / Test / Build
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,6 +37,8 @@ jobs:
       - run: npm ci
 
       - run: npm run lint
+
+      - run: npm run format:check
 
       - run: npm run typecheck
 

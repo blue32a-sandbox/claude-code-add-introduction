@@ -31,8 +31,9 @@ help: ## コマンド一覧を表示する
 # ------------------------------------------------------------
 
 .PHONY: ci
-ci: ## lint・型チェック・テスト・ビルドをまとめて実行する
+ci: ## lint・フォーマットの確認・型チェック・テスト・ビルドをまとめて実行する
 	npm run lint
+	npm run format:check
 	npm run typecheck
 	npm run test:run
 	npm run build

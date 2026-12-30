@@ -1,3 +1,5 @@
-npm run lint
+# ステージしたファイルをフォーマット・lint する（lint-staged.config.js）
+npx lint-staged
+# 型チェックとテストはファイル単位にできないので全体で実行する
 npm run typecheck
 npm run test:run

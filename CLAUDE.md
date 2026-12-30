@@ -188,6 +188,7 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 **テスト:** Vitest
 **デプロイ:** Google Cloud Run
 **Linter:** ESLint v10 + typescript-eslint（recommended、Next.js 導入時に `eslint-config-next` と互換性の問題が出たら v9 への変更を検討する、設定は `eslint.config.js`。Next.js 用の設定は #8 で追加する。それまでは Next.js が生成するファイルだけを対象外にしている）
+**Formatter:** Prettier（設定は `prettier.config.js`、基本は既定値。ESLint とぶつかるルールは `eslint-config-prettier` で止める。対象外のファイルは `.gitignore` と `.prettierignore` に書く）
 
 ### 7.1 コマンド
 
@@ -197,12 +198,16 @@ npm run build     # 本番用にビルド
 npm start         # ビルド結果を起動（ポートは環境変数 PORT、Cloud Run もこれで起動する）
 npm run lint      # Lint を実行
 npm run lint:fix  # 自動修正できる問題を修正
+npm run format    # Prettier でフォーマット
+npm run format:check # フォーマットがそろっているか確認
 npm test          # テストをウォッチモードで実行
 npm run test:run  # テストを1回だけ実行
 npm run typecheck # 型チェック（next typegen で型を生成してから tsc）
 ```
 
-- コミット時に Husky の pre-commit フック（`.husky/pre-commit`）で lint・型チェック・テストを実行する。失敗するとコミットされない。フックは `npm install` 時に `prepare` スクリプトで有効になる。
+- コミット時に Husky の pre-commit フック（`.husky/pre-commit`）を実行する。失敗するとコミットされない。フックは `npm install` 時に `prepare` スクリプトで有効になる。
+  - lint-staged（`lint-staged.config.js`）で、ステージしたファイルだけを Prettier でフォーマットし、ESLint で lint する。直した内容はそのままコミットに含まれる。
+  - 型チェックとテストはプロジェクト全体で実行する。
 - アプリは Next.js（App Router）。ページ・レイアウトは `src/app/` に置く。`src/` 配下は `@/*` のパスエイリアスで import できる。現在のトップページ（`src/app/page.tsx`）は仮のもの。
 - `package.json` は `"type": "module"`（`.ts` / `.js` は ESM として扱われる）。型だけを除去できる構文のみ使う（`erasableSyntaxOnly`、`enum` などは使わない）。
 - `next-env.d.ts` と `.next/` は Next.js が生成するのでコミットしない。
@@ -215,7 +220,7 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 
 - 開発の基点ブランチは `daily-report`。`main` へはマージしない。Pull Request も `daily-report` に向けて作る。
 - GitHub Actions（`.github/workflows/ci-cd.yml`）で実行する。
-  - Pull Request と daily-report への push：lint・型チェック・テスト・ビルド。
+  - Pull Request と daily-report への push：lint・フォーマットの確認・型チェック・テスト・ビルド。
   - daily-report への push と手動実行：CI が通ったら Cloud Run にデプロイする。
 - デプロイ先：GCP プロジェクト `daily-report-by-claude`、リージョン `asia-northeast1`、サービス名 `daily-report`。
 - デプロイは `gcloud run deploy --source`（Cloud Build でソースからビルド）。ビルドでは `package.json` の `gcp-build`（`npm run build`）が開発用パッケージを含めた状態で実行され、その後は本番用のパッケージだけで `npm start` が起動する。アップロード対象外のファイルは `.gcloudignore` に書く。
@@ -228,7 +233,7 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 
 | ターゲット     | 内容                                                                                                                  |
 | -------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `ci`           | lint・型チェック・テスト・ビルド                                                                                      |
+| `ci`           | lint・フォーマットの確認・型チェック・テスト・ビルド                                                                  |
 | `deploy`       | Cloud Run にデプロイ                                                                                                  |
 | `url`          | サービスの URL を表示                                                                                                 |
 | `setup-gcp`    | API の有効化、ビルド用サービスアカウントへの権限付与（初回のみ、オーナー権限で実行）                                  |
