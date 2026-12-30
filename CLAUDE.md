@@ -12,10 +12,10 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 
 ### 1.1 利用者（ロール）
 
-| ロール | 値 | 説明 |
-|---|---|---|
-| メンバー | `member` | 日報を作成する営業 |
-| 上長 | `manager` | 部下の日報の閲覧・コメント、マスタ管理を行う |
+| ロール   | 値        | 説明                                         |
+| -------- | --------- | -------------------------------------------- |
+| メンバー | `member`  | 日報を作成する営業                           |
+| 上長     | `manager` | 部下の日報の閲覧・コメント、マスタ管理を行う |
 
 - 階層は member / manager の2段階のみ。member は `manager_id` で上長を1人持つ。
 
@@ -29,15 +29,15 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 
 ### 2.1 機能一覧
 
-| 機能 | 概要 | 利用ロール |
-|---|---|---|
-| ログイン・ログアウト | メールアドレス＋パスワードで認証する | 全員 |
-| 日報の作成・編集 | 訪問記録・Problem・Plan を入力し、下書き保存・提出する | member |
-| 日報の閲覧 | 日報の一覧・詳細を表示する | member / manager |
-| コメント | 部下の提出済み日報にコメントを投稿・編集・削除する | manager |
-| 顧客の閲覧 | 顧客の一覧・検索、訪問履歴を表示する | member / manager |
-| 顧客マスタ管理 | 顧客を登録・編集・削除する | manager |
-| 営業マスタ管理 | 営業を一覧・登録・編集・削除する | manager |
+| 機能                 | 概要                                                   | 利用ロール       |
+| -------------------- | ------------------------------------------------------ | ---------------- |
+| ログイン・ログアウト | メールアドレス＋パスワードで認証する                   | 全員             |
+| 日報の作成・編集     | 訪問記録・Problem・Plan を入力し、下書き保存・提出する | member           |
+| 日報の閲覧           | 日報の一覧・詳細を表示する                             | member / manager |
+| コメント             | 部下の提出済み日報にコメントを投稿・編集・削除する     | manager          |
+| 顧客の閲覧           | 顧客の一覧・検索、訪問履歴を表示する                   | member / manager |
+| 顧客マスタ管理       | 顧客を登録・編集・削除する                             | manager          |
+| 営業マスタ管理       | 営業を一覧・登録・編集・削除する                       | manager          |
 
 ### 2.2 業務ルール
 
@@ -74,13 +74,13 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 
 > 詳細：[@doc/ER_DIAGRAM.md](doc/ER_DIAGRAM.md)
 
-| テーブル | 内容 | 主なカラム |
-|---|---|---|
-| `SALES_STAFF` | 営業（ログインユーザー） | `sales_id`, `name`, `email`, `department`, `role`, `manager_id`, `is_active` |
-| `CUSTOMER` | 顧客 | `customer_id`, `customer_name`, `contact_person`, `address`, `phone`, `assigned_sales_id`, `is_active` |
-| `DAILY_REPORT` | 日報 | `report_id`, `sales_id`, `report_date`, `problem`, `plan`, `status`, `submitted_at` |
-| `VISIT_RECORD` | 訪問記録（日報の明細） | `visit_id`, `report_id`, `customer_id`, `visit_time`, `content`, `sort_order` |
-| `COMMENT` | 上長のコメント | `comment_id`, `report_id`, `commenter_id`, `content` |
+| テーブル       | 内容                     | 主なカラム                                                                                             |
+| -------------- | ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `SALES_STAFF`  | 営業（ログインユーザー） | `sales_id`, `name`, `email`, `department`, `role`, `manager_id`, `is_active`                           |
+| `CUSTOMER`     | 顧客                     | `customer_id`, `customer_name`, `contact_person`, `address`, `phone`, `assigned_sales_id`, `is_active` |
+| `DAILY_REPORT` | 日報                     | `report_id`, `sales_id`, `report_date`, `problem`, `plan`, `status`, `submitted_at`                    |
+| `VISIT_RECORD` | 訪問記録（日報の明細）   | `visit_id`, `report_id`, `customer_id`, `visit_time`, `content`, `sort_order`                          |
+| `COMMENT`      | 上長のコメント           | `comment_id`, `report_id`, `commenter_id`, `content`                                                   |
 
 - 全テーブルに `created_at` / `updated_at` を持つ。
 - `SALES_STAFF.manager_id` は自己参照（上長の営業ID）。
@@ -93,17 +93,17 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 
 > 詳細：[@doc/SCREEN_DEFINITION.md](doc/SCREEN_DEFINITION.md)
 
-| 画面ID | 画面名 | 利用ロール | 概要 |
-|---|---|---|---|
-| SCR-01 | ログイン | 全員 | メールアドレスとパスワードでログインする |
-| SCR-02 | 日報一覧 | member / manager | memberは自分の日報、managerは部下の日報を一覧する |
-| SCR-03 | 日報作成・編集 | member | 訪問記録・Problem・Planを入力し、下書き保存・提出する |
-| SCR-04 | 日報詳細 | member / manager | 日報の内容とコメントを表示する。managerはコメントを投稿できる |
-| SCR-05 | 顧客一覧 | member / manager | 顧客を検索・一覧する |
-| SCR-06 | 顧客詳細（訪問履歴） | member / manager | 顧客情報と、その顧客への訪問履歴を表示する |
-| SCR-07 | 顧客登録・編集 | manager | 顧客マスタを登録・編集・削除する |
-| SCR-08 | 営業一覧 | manager | 営業マスタを一覧する |
-| SCR-09 | 営業登録・編集 | manager | 営業マスタを登録・編集・削除する |
+| 画面ID | 画面名               | 利用ロール       | 概要                                                          |
+| ------ | -------------------- | ---------------- | ------------------------------------------------------------- |
+| SCR-01 | ログイン             | 全員             | メールアドレスとパスワードでログインする                      |
+| SCR-02 | 日報一覧             | member / manager | memberは自分の日報、managerは部下の日報を一覧する             |
+| SCR-03 | 日報作成・編集       | member           | 訪問記録・Problem・Planを入力し、下書き保存・提出する         |
+| SCR-04 | 日報詳細             | member / manager | 日報の内容とコメントを表示する。managerはコメントを投稿できる |
+| SCR-05 | 顧客一覧             | member / manager | 顧客を検索・一覧する                                          |
+| SCR-06 | 顧客詳細（訪問履歴） | member / manager | 顧客情報と、その顧客への訪問履歴を表示する                    |
+| SCR-07 | 顧客登録・編集       | manager          | 顧客マスタを登録・編集・削除する                              |
+| SCR-08 | 営業一覧             | manager          | 営業マスタを一覧する                                          |
+| SCR-09 | 営業登録・編集       | manager          | 営業マスタを登録・編集・削除する                              |
 
 **共通仕様**
 
@@ -126,40 +126,40 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 - 一覧APIは `page`（初期1）/ `per_page`（初期20、最大100）でページングし、`{ items, pagination }` を返す。
 - エラーは `{ "error": { "code", "message", "details" } }` 形式。
 
-| ステータス | code | 意味 |
-|---|---|---|
-| 400 | `VALIDATION_ERROR` | 入力エラー |
-| 401 | `UNAUTHORIZED` | 未認証 |
-| 403 | `FORBIDDEN` | 権限なし |
-| 404 | `NOT_FOUND` | 対象が存在しない（または閲覧権限がない） |
-| 409 | `CONFLICT` | 重複（同じ日の日報、メールアドレスなど） |
-| 500 | `INTERNAL_ERROR` | サーバーエラー |
+| ステータス | code               | 意味                                     |
+| ---------- | ------------------ | ---------------------------------------- |
+| 400        | `VALIDATION_ERROR` | 入力エラー                               |
+| 401        | `UNAUTHORIZED`     | 未認証                                   |
+| 403        | `FORBIDDEN`        | 権限なし                                 |
+| 404        | `NOT_FOUND`        | 対象が存在しない（または閲覧権限がない） |
+| 409        | `CONFLICT`         | 重複（同じ日の日報、メールアドレスなど） |
+| 500        | `INTERNAL_ERROR`   | サーバーエラー                           |
 
 ### 5.2 API一覧
 
-| No | メソッド | パス | 概要 | 利用ロール |
-|---|---|---|---|---|
-| A-01 | POST | `/api/auth/login` | ログイン | 全員（未認証） |
-| A-02 | POST | `/api/auth/logout` | ログアウト | 全員 |
-| A-03 | GET | `/api/auth/me` | ログインユーザー情報の取得 | 全員 |
-| R-01 | GET | `/api/reports` | 日報一覧の取得 | 全員 |
-| R-02 | POST | `/api/reports` | 日報の作成 | member |
-| R-03 | GET | `/api/reports/{report_id}` | 日報詳細の取得 | 全員 |
-| R-04 | PUT | `/api/reports/{report_id}` | 日報の更新（訪問記録は全件置き換え） | member（作成者） |
-| C-01 | POST | `/api/reports/{report_id}/comments` | コメントの投稿 | manager |
-| C-02 | PUT | `/api/comments/{comment_id}` | コメントの更新 | manager（投稿者） |
-| C-03 | DELETE | `/api/comments/{comment_id}` | コメントの削除 | manager（投稿者） |
-| K-01 | GET | `/api/customers` | 顧客一覧の取得 | 全員 |
-| K-02 | POST | `/api/customers` | 顧客の登録 | manager |
-| K-03 | GET | `/api/customers/{customer_id}` | 顧客詳細の取得 | 全員 |
-| K-04 | PUT | `/api/customers/{customer_id}` | 顧客の更新 | manager |
-| K-05 | DELETE | `/api/customers/{customer_id}` | 顧客の削除（論理削除） | manager |
-| K-06 | GET | `/api/customers/{customer_id}/visits` | 顧客への訪問履歴の取得 | 全員 |
-| S-01 | GET | `/api/sales-staff` | 営業一覧の取得（email等は manager のみ） | 全員 |
-| S-02 | POST | `/api/sales-staff` | 営業の登録 | manager |
-| S-03 | GET | `/api/sales-staff/{sales_id}` | 営業詳細の取得 | manager |
-| S-04 | PUT | `/api/sales-staff/{sales_id}` | 営業の更新 | manager |
-| S-05 | DELETE | `/api/sales-staff/{sales_id}` | 営業の削除（論理削除） | manager |
+| No   | メソッド | パス                                  | 概要                                     | 利用ロール        |
+| ---- | -------- | ------------------------------------- | ---------------------------------------- | ----------------- |
+| A-01 | POST     | `/api/auth/login`                     | ログイン                                 | 全員（未認証）    |
+| A-02 | POST     | `/api/auth/logout`                    | ログアウト                               | 全員              |
+| A-03 | GET      | `/api/auth/me`                        | ログインユーザー情報の取得               | 全員              |
+| R-01 | GET      | `/api/reports`                        | 日報一覧の取得                           | 全員              |
+| R-02 | POST     | `/api/reports`                        | 日報の作成                               | member            |
+| R-03 | GET      | `/api/reports/{report_id}`            | 日報詳細の取得                           | 全員              |
+| R-04 | PUT      | `/api/reports/{report_id}`            | 日報の更新（訪問記録は全件置き換え）     | member（作成者）  |
+| C-01 | POST     | `/api/reports/{report_id}/comments`   | コメントの投稿                           | manager           |
+| C-02 | PUT      | `/api/comments/{comment_id}`          | コメントの更新                           | manager（投稿者） |
+| C-03 | DELETE   | `/api/comments/{comment_id}`          | コメントの削除                           | manager（投稿者） |
+| K-01 | GET      | `/api/customers`                      | 顧客一覧の取得                           | 全員              |
+| K-02 | POST     | `/api/customers`                      | 顧客の登録                               | manager           |
+| K-03 | GET      | `/api/customers/{customer_id}`        | 顧客詳細の取得                           | 全員              |
+| K-04 | PUT      | `/api/customers/{customer_id}`        | 顧客の更新                               | manager           |
+| K-05 | DELETE   | `/api/customers/{customer_id}`        | 顧客の削除（論理削除）                   | manager           |
+| K-06 | GET      | `/api/customers/{customer_id}/visits` | 顧客への訪問履歴の取得                   | 全員              |
+| S-01 | GET      | `/api/sales-staff`                    | 営業一覧の取得（email等は manager のみ） | 全員              |
+| S-02 | POST     | `/api/sales-staff`                    | 営業の登録                               | manager           |
+| S-03 | GET      | `/api/sales-staff/{sales_id}`         | 営業詳細の取得                           | manager           |
+| S-04 | PUT      | `/api/sales-staff/{sales_id}`         | 営業の更新                               | manager           |
+| S-05 | DELETE   | `/api/sales-staff/{sales_id}`         | 営業の削除（論理削除）                   | manager           |
 
 ---
 
@@ -167,10 +167,10 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 
 > 詳細：[@doc/TEST_SPEC.md](doc/TEST_SPEC.md)
 
-| 種類 | 対象 | 確認すること |
-|---|---|---|
-| APIテスト | 5章の各API | リクエスト・レスポンス、入力チェック、権限、ステータスコード |
-| 画面テスト | 4章の各画面 | 表示項目、入力、ボタン操作、画面遷移 |
+| 種類           | 対象             | 確認すること                                                     |
+| -------------- | ---------------- | ---------------------------------------------------------------- |
+| APIテスト      | 5章の各API       | リクエスト・レスポンス、入力チェック、権限、ステータスコード     |
+| 画面テスト     | 4章の各画面      | 表示項目、入力、ボタン操作、画面遷移                             |
 | シナリオテスト | 業務の一連の流れ | 日報作成〜上長のコメント〜確認、顧客の訪問履歴、営業の異動・退職 |
 
 - テストデータ（営業 M1・M2・U1〜U4、顧客 CA・CB・CC・CX、日報 R1〜R4、コメント CM1）は詳細ドキュメントの「テストデータ」に定義されている。テスト実装時はこのデータ・記号を使う。
@@ -226,23 +226,23 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 - デプロイ・初期セットアップなどのコマンドは `Makefile` に**まとめて記録する**。ただし実行に make は使わず、Makefile に書かれたコマンドを直接実行する（GitHub Actions も同様）。
 - コマンドを変更するときは、Makefile と `.github/workflows/ci-cd.yml` の両方をそろえる。デプロイ先の値（プロジェクト・リージョン・サービス名）も両方で同じにする。
 
-| ターゲット | 内容 |
-|---|---|
-| `ci` | lint・型チェック・テスト・ビルド |
-| `deploy` | Cloud Run にデプロイ |
-| `url` | サービスの URL を表示 |
-| `setup-gcp` | API の有効化、ビルド用サービスアカウントへの権限付与（初回のみ、オーナー権限で実行） |
+| ターゲット     | 内容                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `ci`           | lint・型チェック・テスト・ビルド                                                                                      |
+| `deploy`       | Cloud Run にデプロイ                                                                                                  |
+| `url`          | サービスの URL を表示                                                                                                 |
+| `setup-gcp`    | API の有効化、ビルド用サービスアカウントへの権限付与（初回のみ、オーナー権限で実行）                                  |
 | `setup-github` | GitHub Actions 用の Workload Identity Federation とデプロイ用サービスアカウントの作成（初回のみ、オーナー権限で実行） |
-| `github-vars` | GitHub リポジトリに設定する Variables の値を表示 |
-| `allow-public` | サービスを未認証で公開（初回デプロイ後に1回だけ） |
+| `github-vars`  | GitHub リポジトリに設定する Variables の値を表示                                                                      |
+| `allow-public` | サービスを未認証で公開（初回デプロイ後に1回だけ）                                                                     |
 
 ## 8. 未確定事項
 
 以下は仕様間で食い違い・未決定があるため、実装時に確認すること。
 
-| No | 内容 | 関連 |
-|---|---|---|
-| 1 | コメント削除を物理削除にするか論理削除にするか（「日報・コメントは削除せず保持する」と食い違い） | C-03、T-C-09 |
-| 2 | ER図に `password_hash` カラムが未追加 | 3章、A-01 |
-| 3 | ER図の `DAILY_REPORT.status` の値を `draft` / `submitted` にそろえる | 3章 |
-| 4 | 削除された営業の過去の日報を上長が閲覧できるか | シナリオ S-3 |
+| No  | 内容                                                                                             | 関連         |
+| --- | ------------------------------------------------------------------------------------------------ | ------------ |
+| 1   | コメント削除を物理削除にするか論理削除にするか（「日報・コメントは削除せず保持する」と食い違い） | C-03、T-C-09 |
+| 2   | ER図に `password_hash` カラムが未追加                                                            | 3章、A-01    |
+| 3   | ER図の `DAILY_REPORT.status` の値を `draft` / `submitted` にそろえる                             | 3章          |
+| 4   | 削除された営業の過去の日報を上長が閲覧できるか                                                   | シナリオ S-3 |
