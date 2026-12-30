@@ -267,9 +267,10 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
    $env:PORT = 3001; npm run dev    # PowerShell
    ```
 
-4. 終わったら開発サーバーを止め、worktree とブランチを削除する。
+4. 終わったら開発サーバーを止め、**元の作業ツリー（リポジトリ直下）に移動してから**、worktree とブランチを削除する。worktree の中で実行すると、ディレクトリが消えずに残ることがある。
 
    ```bash
+   cd <リポジトリ直下>
    git worktree remove .claude/worktrees/<名前>
    git branch -d <ブランチ>
    ```
