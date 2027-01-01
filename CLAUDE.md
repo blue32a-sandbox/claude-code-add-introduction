@@ -221,7 +221,14 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 - 開発の基点ブランチは `daily-report`。`main` へはマージしない。Pull Request も `daily-report` に向けて作る。
 - GitHub Actions（`.github/workflows/ci-cd.yml`）で実行する。
   - Pull Request と daily-report への push：lint・フォーマットの確認・型チェック・テスト・ビルド。
-  - daily-report への push と手動実行：CI が通ったら Cloud Run にデプロイする。
+  - Pull Request：CI が通り、承認されたら、プレビューを Cloud Run にデプロイする。
+  - daily-report への push と手動実行：CI が通り、承認されたら、Cloud Run の本番にデプロイする。
+- デプロイの承認は、GitHub の Environment（`production`・`preview`）の Required reviewers で行う（Settings > Environments）。Actions の実行画面の「Review deployments」から承認する。承認しなければデプロイされない。
+- プレビュー：`--no-traffic --tag=pr-<番号>` でデプロイし、`https://pr-<番号>---daily-report-fe5zg3v2oq-an.a.run.app` で開ける（URL は Pull Request の「View deployment」とジョブのサマリーに出る）。
+  - 本番と同じく、URL を知っていれば誰でも開ける。フォークからの Pull Request は対象外。
+  - 同じ Pull Request に push すると、古い実行は中止され、承認後にタグが新しいリビジョンに付け替わる。
+  - Pull Request を閉じても、タグとリビジョンは残す（自動では片付けない）。外したいときは `remove-preview` のコマンドを使う。
+- 本番の通信は、デプロイしたリビジョンを `--to-revisions=<リビジョン>=100` で明示して切り替える。**`--to-latest` は使わない**（最新のリビジョンがプレビューだと、マージ前の版が本番に出る）。
 - デプロイ先：GCP プロジェクト `daily-report-by-claude`、リージョン `asia-northeast1`、サービス名 `daily-report`。
 - デプロイは `gcloud run deploy --source`（Cloud Build でソースからビルド）。ビルドでは `package.json` の `gcp-build`（`npm run build`）が開発用パッケージを含めた状態で実行され、その後は本番用のパッケージだけで `npm start` が起動する。アップロード対象外のファイルは `.gcloudignore` に書く。
 - GitHub Actions から GCP へは Workload Identity Federation で認証する（サービスアカウントキーは使わない）。GitHub リポジトリの Variables に `GCP_WORKLOAD_IDENTITY_PROVIDER` と `GCP_SERVICE_ACCOUNT` を設定する。
@@ -231,15 +238,17 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 - デプロイ・初期セットアップなどのコマンドは `Makefile` に**まとめて記録する**。ただし実行に make は使わず、Makefile に書かれたコマンドを直接実行する（GitHub Actions も同様）。
 - コマンドを変更するときは、Makefile と `.github/workflows/ci-cd.yml` の両方をそろえる。デプロイ先の値（プロジェクト・リージョン・サービス名）も両方で同じにする。
 
-| ターゲット     | 内容                                                                                                                  |
-| -------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `ci`           | lint・フォーマットの確認・型チェック・テスト・ビルド                                                                  |
-| `deploy`       | Cloud Run にデプロイ                                                                                                  |
-| `url`          | サービスの URL を表示                                                                                                 |
-| `setup-gcp`    | API の有効化、ビルド用サービスアカウントへの権限付与（初回のみ、オーナー権限で実行）                                  |
-| `setup-github` | GitHub Actions 用の Workload Identity Federation とデプロイ用サービスアカウントの作成（初回のみ、オーナー権限で実行） |
-| `github-vars`  | GitHub リポジトリに設定する Variables の値を表示                                                                      |
-| `allow-public` | サービスを未認証で公開（初回デプロイ後に1回だけ）                                                                     |
+| ターゲット       | 内容                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `ci`             | lint・フォーマットの確認・型チェック・テスト・ビルド                                                                  |
+| `deploy`         | Cloud Run にデプロイし、本番の通信をそのリビジョンに切り替える                                                        |
+| `deploy-preview` | プレビューをデプロイ（`PR=<番号>` を指定。本番の通信は変えない）                                                      |
+| `remove-preview` | プレビューのタグを外す（`PR=<番号>` を指定。リビジョンは残る）                                                        |
+| `url`            | サービスの URL を表示                                                                                                 |
+| `setup-gcp`      | API の有効化、ビルド用サービスアカウントへの権限付与（初回のみ、オーナー権限で実行）                                  |
+| `setup-github`   | GitHub Actions 用の Workload Identity Federation とデプロイ用サービスアカウントの作成（初回のみ、オーナー権限で実行） |
+| `github-vars`    | GitHub リポジトリに設定する Variables の値を表示                                                                      |
+| `allow-public`   | サービスを未認証で公開（初回デプロイ後に1回だけ）                                                                     |
 
 ### 7.4 Git Worktree での並行作業
 
