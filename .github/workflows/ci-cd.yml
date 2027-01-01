@@ -6,8 +6,10 @@ on:
     branches: [daily-report]
   workflow_dispatch:
 
+# 同じ PR の古い実行は中止する（承認待ちのプレビューも含む）。
+# PR 以外の実行はまとめない（承認待ちの実行が、次の push の CI を止めないようにするため）。
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -52,6 +54,7 @@ jobs:
     # daily-report への push と手動実行のときだけデプロイする
     if: github.ref == 'refs/heads/daily-report' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    # Environment の Required reviewers で承認されるまで待つ
     environment: production
     permissions:
       contents: read
@@ -70,12 +73,22 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v3
 
+      # プレビュー（--no-traffic）をデプロイすると通信の割り当てが固定され、デプロイだけでは本番が切り替わらない。
+      # --to-latest はプレビューのリビジョンを選ぶことがあるため、名前を決めてデプロイし、そのリビジョンを明示する。
       - name: Deploy
+        env:
+          REVISION_SUFFIX: run-${{ github.run_number }}-${{ github.run_attempt }}
         run: |
           gcloud run deploy "$SERVICE_NAME" \
             --project="$PROJECT_ID" \
             --region="$REGION" \
             --source=. \
+            --revision-suffix="$REVISION_SUFFIX" \
+            --quiet
+          gcloud run services update-traffic "$SERVICE_NAME" \
+            --project="$PROJECT_ID" \
+            --region="$REGION" \
+            --to-revisions="$SERVICE_NAME-$REVISION_SUFFIX=100" \
             --quiet
 
       - name: Show service URL
@@ -85,3 +98,50 @@ jobs:
             --region="$REGION" \
             --format='value(status.url)')
           echo "Deployed to $URL" >> "$GITHUB_STEP_SUMMARY"
+
+  preview:
+    name: Deploy preview
+    needs: ci
+    # フォークからの PR は GCP に認証できないため対象外
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    # Environment の Required reviewers で承認されるまで待つ
+    environment:
+      name: preview
+      url: ${{ steps.url.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: pr-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Deploy preview
+        run: |
+          gcloud run deploy "$SERVICE_NAME" \
+            --project="$PROJECT_ID" \
+            --region="$REGION" \
+            --source=. \
+            --no-traffic \
+            --tag="$TAG" \
+            --quiet
+
+      - name: Show preview URL
+        id: url
+        run: |
+          URL=$(gcloud run services describe "$SERVICE_NAME" \
+            --project="$PROJECT_ID" \
+            --region="$REGION" \
+            --format='value(status.url)')
+          PREVIEW_URL="https://$TAG---${URL#https://}"
+          echo "url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
+          echo "Preview: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"

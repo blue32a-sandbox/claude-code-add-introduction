@@ -11,6 +11,11 @@ PROJECT_ID   ?= daily-report-by-claude
 REGION       ?= asia-northeast1
 SERVICE_NAME ?= daily-report
 
+# 本番のリビジョン名の末尾（GitHub Actions では run-<実行番号>-<試行回数>）
+REVISION_SUFFIX := manual-$(shell date +%Y%m%d%H%M%S)
+# プレビューの対象の Pull Request 番号（例：make deploy-preview PR=48）
+PR ?=
+
 # GitHub Actions から認証するための設定（Workload Identity Federation）
 GITHUB_REPO  ?= blue32a-sandbox/claude-code-add-introduction
 WIF_POOL     ?= github
@@ -43,10 +48,34 @@ ci: ## lint・フォーマットの確認・型チェック・テスト・ビル
 # ------------------------------------------------------------
 
 .PHONY: deploy
-deploy: ## ソースから Cloud Run にデプロイする
+deploy: ## ソースから Cloud Run にデプロイし、本番の通信をそのリビジョンに切り替える
 	$(GCLOUD) run deploy $(SERVICE_NAME) \
 		--source=. \
 		--region=$(REGION) \
+		--revision-suffix=$(REVISION_SUFFIX) \
+		--quiet
+	@# --to-latest はプレビューのリビジョンを選ぶことがあるため使わない
+	$(GCLOUD) run services update-traffic $(SERVICE_NAME) \
+		--region=$(REGION) \
+		--to-revisions=$(SERVICE_NAME)-$(REVISION_SUFFIX)=100 \
+		--quiet
+
+.PHONY: deploy-preview
+deploy-preview: ## プレビューをデプロイする（本番の通信は変えない。PR=<番号> が必要）
+	$(if $(PR),,$(error PR=<番号> を指定してください))
+	$(GCLOUD) run deploy $(SERVICE_NAME) \
+		--source=. \
+		--region=$(REGION) \
+		--no-traffic \
+		--tag=pr-$(PR) \
+		--quiet
+
+.PHONY: remove-preview
+remove-preview: ## プレビューのタグを外す（リビジョンは残る。PR=<番号> が必要）
+	$(if $(PR),,$(error PR=<番号> を指定してください))
+	$(GCLOUD) run services update-traffic $(SERVICE_NAME) \
+		--region=$(REGION) \
+		--remove-tags=pr-$(PR) \
 		--quiet
 
 .PHONY: url
