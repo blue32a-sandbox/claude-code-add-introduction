@@ -187,7 +187,7 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 **DBスキーマ定義:** Prisma.js
 **テスト:** Vitest
 **デプロイ:** Google Cloud Run
-**Linter:** ESLint v10 + typescript-eslint（recommended、Next.js 導入時に `eslint-config-next` と互換性の問題が出たら v9 への変更を検討する、設定は `eslint.config.js`。Next.js 用の設定は #8 で追加する。それまでは Next.js が生成するファイルだけを対象外にしている）
+**Linter:** ESLint v10 + typescript-eslint（recommended）+ `eslint-config-next`（`core-web-vitals`・`typescript`）。設定は `eslint.config.js`。`eslint-config-next` は 16.4.0 以降で ESLint v10 に対応しているため v10 を使う（一部のプラグインの peerDependencies が v10 を含まず、`npm install` で警告が出るが動作する）。グローバル変数は、`src/` ではブラウザ、それ以外（設定ファイル・スクリプト・テスト）では Node.js のものを許可する
 **Formatter:** Prettier（設定は `prettier.config.js`、基本は既定値。ESLint とぶつかるルールは `eslint-config-prettier` で止める。対象外のファイルは `.gitignore` と `.prettierignore` に書く）
 
 ### 7.1 コマンド
