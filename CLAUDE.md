@@ -181,6 +181,7 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 ## 7. 使用技術
 
 **言語:** TypeScript
+**実行環境:** Node.js 26（`package.json` の `engines.node` が `26.x`。Cloud Run のビルドはこの値で Node.js のバージョンを選ぶ。変えるときは `.github/workflows/ci-cd.yml` の `node-version` もそろえる）
 **フレームワーク:** Next.js (App Router)
 **UIコンポーネント:** shadcn/ui + Tailwind CSS
 **APIスキーマ定義:** OpenAPI (Zodによる検証)
