@@ -10,3 +10,5 @@ doc/
 *.tsbuildinfo
 tests/
 .next/
+# google-github-actions/auth が作る認証ファイル（GitHub Actions の実行中だけ使う一時的なトークン）
+gha-creds-*.json
