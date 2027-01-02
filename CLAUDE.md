@@ -77,7 +77,7 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 
 | テーブル       | 内容                     | 主なカラム                                                                                             |
 | -------------- | ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `SALES_STAFF`  | 営業（ログインユーザー） | `sales_id`, `name`, `email`, `department`, `role`, `manager_id`, `is_active`                           |
+| `SALES_STAFF`  | 営業（ログインユーザー） | `sales_id`, `name`, `email`, `password_hash`, `department`, `role`, `manager_id`, `is_active`          |
 | `CUSTOMER`     | 顧客                     | `customer_id`, `customer_name`, `contact_person`, `address`, `phone`, `assigned_sales_id`, `is_active` |
 | `DAILY_REPORT` | 日報                     | `report_id`, `sales_id`, `report_date`, `problem`, `plan`, `status`, `submitted_at`                    |
 | `VISIT_RECORD` | 訪問記録（日報の明細）   | `visit_id`, `report_id`, `customer_id`, `visit_time`, `content`, `sort_order`                          |
@@ -85,6 +85,7 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 
 - 全テーブルに `created_at` / `updated_at` を持つ。
 - `SALES_STAFF.manager_id` は自己参照（上長の営業ID）。
+- `SALES_STAFF.password_hash` は Argon2id（Node.js 組み込みの `crypto.argon2`）のハッシュ。平文のパスワードは保存せず、どの API のレスポンスにも `password`・`password_hash` を含めない（詳細は API_SPEC.md「1.2 認証」）。
 - `DAILY_REPORT` は `(sales_id, report_date)` に一意制約。
 - `VISIT_RECORD.visit_time` は任意。表示順は `sort_order`。
 
@@ -304,6 +305,5 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 
 | No  | 内容                                                                 | 関連         |
 | --- | -------------------------------------------------------------------- | ------------ |
-| 2   | ER図に `password_hash` カラムが未追加                                | 3章、A-01    |
 | 3   | ER図の `DAILY_REPORT.status` の値を `draft` / `submitted` にそろえる | 3章          |
 | 4   | 削除された営業の過去の日報を上長が閲覧できるか                       | シナリオ S-3 |

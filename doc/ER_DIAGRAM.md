@@ -14,6 +14,7 @@ erDiagram
         int sales_id PK "営業ID"
         string name "氏名"
         string email "メールアドレス（ログインID）"
+        string password_hash "パスワードのハッシュ（Argon2id・PHC 形式）"
         string department "部署"
         string role "member / manager"
         int manager_id FK "上長の営業ID（memberのみ設定）"
@@ -71,4 +72,5 @@ erDiagram
 
 - `DAILY_REPORT` は `(sales_id, report_date)` に一意制約を付け、1人1日1件とする。
 - `SALES_STAFF.role` はメンバー（member）と上長（manager）の2階層のみ。メンバーの `manager_id` に上長を設定する。
+- `SALES_STAFF.password_hash` は必須。平文のパスワードは保存しない。ハッシュ方式は API_SPEC.md「1.2 認証」のとおり。
 - `COMMENT` は日報全体に対するコメント。コメントできるのは上長のみで、返信機能は持たない。
