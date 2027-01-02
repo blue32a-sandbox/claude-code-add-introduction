@@ -176,6 +176,7 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 
 - テストデータ（営業 M1・M2・U1〜U4、顧客 CA・CB・CC・CX、日報 R1〜R4、コメント CM1）は詳細ドキュメントの「テストデータ」に定義されている。テスト実装時はこのデータ・記号を使う。
 - 特に権限（他人・他部署・下書きへのアクセス）と論理削除後の扱いを重点的に確認する。
+- Vitest では、APIテストを node、画面テストを jsdom + Testing Library で動かす（ファイルの置き方・名前は 7.1）。
 
 ---
 
@@ -187,7 +188,7 @@ Next.js に関する注意（`next dev` が自動で生成・更新する。手�
 **UIコンポーネント:** shadcn/ui + Tailwind CSS
 **APIスキーマ定義:** OpenAPI (Zodによる検証)
 **DBスキーマ定義:** Prisma.js
-**テスト:** Vitest
+**テスト:** Vitest、Testing Library（画面のテスト。DOM は jsdom）
 **デプロイ:** Google Cloud Run
 **Linter:** ESLint v10 + typescript-eslint（recommended）+ `eslint-config-next`（`core-web-vitals`・`typescript`）。設定は `eslint.config.js`。`eslint-config-next` は 16.4.0 以降で ESLint v10 に対応しているため v10 を使う（一部のプラグインの peerDependencies が v10 を含まず、`npm install` で警告が出るが動作する）。グローバル変数は、`src/` ではブラウザ、それ以外（設定ファイル・スクリプト・テスト）では Node.js のものを許可する
 **Formatter:** Prettier（設定は `prettier.config.js`、基本は既定値。ESLint とぶつかるルールは `eslint-config-prettier` で止める。対象外のファイルは `.gitignore` と `.prettierignore` に書く）
@@ -215,8 +216,16 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 - `next-env.d.ts` と `.next/` は Next.js が生成するのでコミットしない。
 - TypeScript の設定は `tsconfig.json`（strict、`moduleResolution: bundler`、`noEmit`、`jsx: react-jsx`、Next.js プラグイン）。`next build` が足りない設定を自動で追記することがあるので、差分が出たら内容を確認してコミットする。TypeScript 6 は `types` の既定が空のため、グローバル型は `types` に明示する（現在は `node` のみ）。
 
-- テストは Vitest（設定は `vitest.config.ts`）。テストファイルは `*.test.ts`（または `*.spec.ts`）とし、`tests/` に置く（`src/` と同じ構成でサブディレクトリを切る）。
-- 画面（React コンポーネント）のテスト用の設定（jsdom、Testing Library など）は #9 で追加する。それまでは `react-dom/server` の描画結果でテストする（`tests/app/page.test.ts`）。
+- テストは Vitest（設定は `vitest.config.ts`）。`tests/` に、`src/` と同じ構成でサブディレクトリを切って置く（例：`src/app/page.tsx` → `tests/app/page.test.tsx`）。テストでも `@/*` で import できる。
+- テストの実行環境は、テストファイルの拡張子で決まる（`npm run test:run` は両方を実行する。片方だけなら `npm run test:run -- --project jsdom`）。
+
+  | ファイル名（`.spec` も可） | 環境  | 対象                                                                                |
+  | -------------------------- | ----- | ----------------------------------------------------------------------------------- |
+  | `*.test.ts`                | node  | API・ロジック                                                                       |
+  | `*.test.tsx`               | jsdom | 画面（React コンポーネント）。フックなど DOM が必要なテストも、JSX がなくてもこちら |
+
+- 画面のテストは Testing Library で書く。jest-dom のマッチャー（`toBeInTheDocument` など）の読み込みと、テストごとの後片付けは `tests/setup-jsdom.ts` で行う。`describe`・`it`・`expect` は `vitest` から import する（グローバルにはしない）。
+- `async` の Server Component は Vitest では描画できない（Next.js のガイドは E2E テストを勧めている）。
 
 ### 7.2 CI/CD
 
