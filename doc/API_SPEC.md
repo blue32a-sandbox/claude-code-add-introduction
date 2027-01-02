@@ -22,6 +22,14 @@
   ```
 - ログイン以外のAPIはすべて認証が必要。トークンがない・無効な場合は `401` を返す。
 
+**パスワードの保存**
+
+- 平文のパスワードは保存しない。`SALES_STAFF.password_hash` に Argon2id のハッシュを保存する。
+- Node.js 組み込みの `crypto.argon2`（`argon2id`）を使い、依存パッケージは増やさない。
+  - パラメータ：メモリ 19 MiB（`memory: 19456`）、`passes: 2`、`parallelism: 1`、salt は16バイトの乱数、ハッシュ長は32バイト。
+  - 保存形式は PHC 形式の文字列（例：`$argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>`、salt と hash は Base64（パディングなし））。照合は保存した文字列のパラメータで計算し直し、`crypto.timingSafeEqual` で比べる。
+- どの API のレスポンスにも `password`・`password_hash` を含めない（T-S-10）。
+
 ### 1.3 ロール
 
 | ロール   | 値        | 説明                                         |
@@ -526,5 +534,4 @@
 
 ## 8. 補足：ER図への影響
 
-- ログイン（A-01）のため、`SALES_STAFF` にパスワードのハッシュを保存するカラム（例：`password_hash`）が必要。
 - `DAILY_REPORT.status` の値は、APIに合わせて `draft` / `submitted` とする。

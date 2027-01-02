@@ -253,9 +253,3 @@ flowchart LR
 | 上長           | プルダウン                 | memberの場合○ | managerから選択。ロールがmanagerの場合は非表示                        |
 | 保存           | ボタン                     |               | 保存後SCR-08へ                                                        |
 | 削除           | ボタン                     |               | 編集時のみ。確認ダイアログの後、論理削除。部下がいるmanagerは削除不可 |
-
----
-
-## 5. 補足：ER図への影響
-
-- SCR-01のログインのため、`SALES_STAFF` にパスワードを保存するカラム（例：`password_hash`）が必要。ER_DIAGRAM.md への追加を検討する。
