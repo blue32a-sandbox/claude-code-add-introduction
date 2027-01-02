@@ -212,6 +212,7 @@ npm run typecheck # 型チェック（next typegen で型を生成してから t
 - コミット時に Husky の pre-commit フック（`.husky/pre-commit`）を実行する。失敗するとコミットされない。フックは `npm install` 時に `prepare` スクリプトで有効になる。
   - lint-staged（`lint-staged.config.js`）で、ステージしたファイルだけを Prettier でフォーマットし、ESLint で lint する。直した内容はそのままコミットに含まれる。
   - 型チェックとテストはプロジェクト全体で実行する。
+- Claude Code が Edit / Write でファイルを編集すると、その都度 Prettier でフォーマットする（`.claude/settings.json` の PostToolUse フック、スクリプトは `.claude/hooks/format-on-edit.js`）。対象外のファイルは Prettier と同じく `.gitignore`・`.prettierignore` で決まる。
 - アプリは Next.js（App Router）。ページ・レイアウトは `src/app/` に置く。`src/` 配下は `@/*` のパスエイリアスで import できる。現在のトップページ（`src/app/page.tsx`）は仮のもの。
 - `package.json` は `"type": "module"`（`.ts` / `.js` は ESM として扱われる）。型だけを除去できる構文のみ使う（`erasableSyntaxOnly`、`enum` などは使わない）。
 - `next-env.d.ts` と `.next/` は Next.js が生成するのでコミットしない。
